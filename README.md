@@ -49,6 +49,8 @@ Upload the `dist` folder. That folder is the finished site. Do not upload this s
 - Publications: `src/data/publications.ts`
 - News items on the home page: `src/data/news.ts`
 - Shared header, footer, and navigation: `src/layouts/SiteLayout.astro`
+- Browser icon: `public/favicon.ico`, sourced from `https://ucsd.edu/favicon.ico`.
+- The footer's "Last updated on" date is generated automatically at build time in the `America/Los_Angeles` time zone.
 - Visual design: `src/styles/site.css`
 - Home page group photo: `src/assets/home/group-lab.jpg`
 
