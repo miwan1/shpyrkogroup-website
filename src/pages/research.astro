@@ -1,0 +1,79 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import ScienceArt from '../components/ScienceArt.astro';
+import { researchDirections, techniques } from '../data/research';
+import { site } from '../data/site';
+---
+
+<SiteLayout
+  title="Research"
+  path="research"
+  description="Coherent X-ray scattering and imaging of hard and soft condensed matter: correlated electron systems, batteries, magnetism, and nanoscale films."
+>
+  <PageHead eyebrow="Research" title="Watching matter move at the nanoscale">
+    <p>
+      Hard and soft condensed matter, probed with coherent X-rays at national facilities and with tools
+      on campus. The illustrations below are stylized renderings of the kinds of measurements we make.
+    </p>
+  </PageHead>
+
+  <section class="c-section">
+    <div class="c-research-list">
+      {
+        researchDirections.map((r, i) => (
+          <article class="c-research-row reveal" id={r.slug}>
+            <div class="c-research-row__art">
+              <ScienceArt variant={r.art} seed={i + 1} />
+            </div>
+            <div>
+              <h2>{r.title}</h2>
+              <p>{r.summary}</p>
+              <ul class="c-tags">
+                {r.tags.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <div class="c-band">
+    <section class="c-section">
+      <div class="c-split">
+        <div class="reveal">
+          <p class="c-label">Methods</p>
+          <h2 class="c-title">The techniques behind the results</h2>
+          <p class="c-lede">
+            Coherence is the common thread: when X-rays scatter coherently, the pattern is a fingerprint
+            of the exact arrangement of the sample, and any change in it is a measurement.
+          </p>
+        </div>
+        <ul class="c-techniques reveal" style="--i: 1">
+          {
+            techniques.map((t) => (
+              <li class="c-technique">
+                <span class="c-technique__abbr">{t.abbr}</span>
+                <div>
+                  <p class="c-technique__name">{t.name}</p>
+                  <p class="c-technique__blurb">{t.blurb}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="c-section">
+    <p class="c-label">Funding</p>
+    <h2 class="c-title">Supported by</h2>
+    <ul class="c-list">
+      {site.funding.map((f) => <li>{f}</li>)}
+    </ul>
+  </section>
+</SiteLayout>

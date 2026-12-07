@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { people, type Person } from '../data/people';
+import { personPhoto } from '../lib/images';
+
+function initials(name: string) {
+  return name
+    .split(' ')
+    .filter((part) => !part.endsWith('.'))
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('');
+}
+
+const current = people.filter((p) => p.group === 'current');
+const alumni = people.filter((p) => p.group === 'alumni');
+
+const alumniSections: { track: Person['track']; label: string }[] = [
+  { track: 'postdoc', label: 'Postdoctoral scholars' },
+  { track: 'graduate', label: 'Graduate students' },
+  { track: 'undergraduate', label: 'Undergraduate students' },
+  { track: 'visiting', label: 'Visiting students' },
+];
+
+function alumniIn(track: Person['track']) {
+  return alumni.filter((p) => p.track === track);
+}
+---
+
+<SiteLayout
+  title="People"
+  path="people"
+  description="The current members and alumni of the Shpyrko Research Group at UC San Diego."
+>
+  <PageHead eyebrow="People" title="The group">
+    <p>Current members, and the researchers who have passed through the group over the years.</p>
+  </PageHead>
+
+  <section class="c-section">
+    <h2 class="c-title">Current members</h2>
+    <div class="c-people-grid c-people-grid--current">
+      {
+        current.map((p, i) => {
+          const photo = personPhoto(p.photo);
+          return (
+            <div class="c-person reveal" style={`--i: ${i % 3}`}>
+              {photo ? (
+                <Image
+                  class="c-person__photo"
+                  src={photo}
+                  alt=""
+                  width={320}
+                  height={320}
+                  widths={[160, 320]}
+                  sizes="(max-width: 640px) 60vw, 160px"
+                  loading={i < 3 ? 'eager' : 'lazy'}
+                />
+              ) : (
+                <div class="c-person__avatar" aria-hidden="true">
+                  {initials(p.name)}
+                </div>
+              )}
+              <p class="c-person__name">{p.name}</p>
+              <p class="c-person__role">{p.role}</p>
+              {p.note && <p class="c-person__note">{p.note}</p>}
+            </div>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <div class="c-band">
+    <section class="c-section">
+      <p class="c-label">Alumni</p>
+      <h2 class="c-title">Where the group has been</h2>
+      {
+        alumniSections.map(({ track, label }) => {
+          const group = alumniIn(track);
+          if (group.length === 0) return null;
+          return (
+            <div class="c-alumni-block">
+              <h3 class="c-alumni-heading">{label}</h3>
+              <ul class="c-alumni-list">
+                {group.map((p) => (
+                  <li>
+                    <span class="c-alumni-list__name">{p.name}</span>
+                    {p.note && <span class="c-alumni-list__note"> — {p.note}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })
+      }
+    </section>
+  </div>
+</SiteLayout>

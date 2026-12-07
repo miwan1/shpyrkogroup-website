@@ -1,0 +1,226 @@
+---
+/**
+ * Generated, deterministic science illustrations (no photos needed).
+ * Each variant is a stylised version of a real measurement the group makes.
+ */
+import type { ArtVariant } from '../data/research';
+
+interface Props {
+  variant: ArtVariant;
+  seed?: number;
+}
+
+const { variant, seed = 1 } = Astro.props;
+const uid = `art-${variant}-${seed}`;
+const W = 480;
+const H = 300;
+
+// mulberry32: tiny seeded PRNG so every build renders identical artwork.
+function rng(s: number) {
+  let a = s >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = rng(seed * 9973 + variant.length * 131 + variant.charCodeAt(0));
+const gauss = () => (rand() + rand() + rand() + rand() - 2) / 0.58;
+const n = (v: number) => Math.round(v * 10) / 10;
+
+type Dot = { x: number; y: number; r: number; o: number; c?: string };
+let dots: Dot[] = [];
+let peaks: { x: number; y: number; r: number }[] = [];
+
+if (variant === 'speckle') {
+  const cx = W * 0.55;
+  const cy = H * 0.5;
+  for (let i = 0; i < 340; i++) {
+    const uniform = rand() < 0.2;
+    const x = uniform ? rand() * W : cx + gauss() * W * 0.2;
+    const y = uniform ? rand() * H : cy + gauss() * H * 0.22;
+    if (x < 0 || x > W || y < 0 || y > H) continue;
+    dots.push({ x: n(x), y: n(y), r: n(0.7 + Math.pow(rand(), 2.6) * 4.2), o: n(0.2 + rand() * 0.8) });
+  }
+  peaks = [
+    { x: cx, y: cy, r: 26 },
+    { x: cx - 92, y: cy + 14, r: 15 },
+    { x: cx + 96, y: cy - 30, r: 17 },
+  ];
+}
+
+if (variant === 'bragg') {
+  // Atoms on a square lattice displaced by an edge-dislocation strain field.
+  const cols = 14;
+  const rows = 9;
+  const a = 34;
+  const b = 15;
+  const nu = 0.3;
+  const ox = (W - (cols - 1) * a) / 2;
+  const oy = (H - (rows - 1) * a) / 2;
+  const core = { x: W * 0.5 + a * 0.5, y: H * 0.5 + a * 0.5 };
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const x = ox + i * a;
+      const y = oy + j * a;
+      const dx = x - core.x;
+      const dy = y - core.y;
+      const r2 = dx * dx + dy * dy + 160;
+      const ux =
+        (b / (2 * Math.PI)) * (Math.atan2(dy, dx) + (dx * dy) / (2 * (1 - nu) * r2));
+      const uy =
+        -(b / (2 * Math.PI)) *
+        (((1 - 2 * nu) / (4 * (1 - nu))) * Math.log(r2) + (dx * dx - dy * dy) / (4 * (1 - nu) * r2));
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const strain = Math.max(0, 1 - dist / 150);
+      dots.push({
+        x: n(x + ux),
+        y: n(y + uy),
+        r: n(3.1 + strain * 1.2),
+        o: n(0.55 + strain * 0.45),
+        c: strain > 0.45 ? '#e8c985' : '#bfe4ea',
+      });
+    }
+  }
+}
+
+if (variant === 'film') {
+  // Hexagonally packed nanoparticles with vacancies and a wrinkle.
+  const r = 14.5;
+  const dx = 31;
+  const dy = dx * 0.866;
+  const rows = Math.ceil(H / dy) + 1;
+  const cols = Math.ceil(W / dx) + 1;
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      if (rand() < 0.045) continue;
+      let x = i * dx + (j % 2 ? dx / 2 : 0) + (rand() - 0.5) * 1.8;
+      let y = j * dy + (rand() - 0.5) * 1.8;
+      const band = (x * 0.55 + y - H * 0.55) / 40;
+      const lift = Math.exp(-band * band) * 7;
+      y -= lift;
+      x += lift * 0.4;
+      dots.push({ x: n(x), y: n(y), r: n(r - lift * 0.12), o: n(0.78 + lift * 0.03 + rand() * 0.1) });
+    }
+  }
+}
+
+// Binary domain maps are generated with SVG turbulence + a threshold transfer function.
+// Only the 'domains' and 'labyrinth' variants use it; other variants skip the filter entirely.
+const usesTurbulence = variant === 'domains' || variant === 'labyrinth';
+const turbulence = !usesTurbulence
+  ? null
+  : variant === 'domains'
+    ? { freq: '0.016 0.026', octaves: 3, table: '0 1', a: [18, 52, 62], b: [224, 191, 124] }
+    : { freq: '0.011 0.022', octaves: 2, table: '0 1 0 1 0 1 0 1 0 1 0 1', a: [14, 40, 49], b: [134, 201, 214] };
+---
+
+<svg
+  class="art"
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2128"></stop>
+      <stop offset="1" stop-color="#164049"></stop>
+    </linearGradient>
+    <radialGradient id={`${uid}-glow`}>
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"></stop>
+      <stop offset="0.35" stop-color="#aee0ea" stop-opacity="0.45"></stop>
+      <stop offset="1" stop-color="#aee0ea" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id={`${uid}-np`} cx="0.38" cy="0.34" r="0.75">
+      <stop offset="0" stop-color="#f1d9a3"></stop>
+      <stop offset="0.55" stop-color="#c9a45e"></stop>
+      <stop offset="1" stop-color="#6d5a2f"></stop>
+    </radialGradient>
+    {
+      turbulence && (
+        <filter
+          id={`${uid}-noise`}
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          color-interpolation-filters="sRGB"
+        >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency={turbulence.freq}
+            numOctaves={turbulence.octaves}
+            seed={seed + 3}
+            result="noise"
+          />
+          <feComponentTransfer in="noise" result="bw">
+            <feFuncR type="discrete" tableValues={turbulence.table} />
+          </feComponentTransfer>
+          <feColorMatrix
+            in="bw"
+            type="matrix"
+            values={[
+              `${(turbulence.b[0] - turbulence.a[0]) / 255} 0 0 0 ${turbulence.a[0] / 255}`,
+              `${(turbulence.b[1] - turbulence.a[1]) / 255} 0 0 0 ${turbulence.a[1] / 255}`,
+              `${(turbulence.b[2] - turbulence.a[2]) / 255} 0 0 0 ${turbulence.a[2] / 255}`,
+              '0 0 0 0 1',
+            ].join(' ')}
+          />
+        </filter>
+      )
+    }
+  </defs>
+
+  <rect width={W} height={H} fill={`url(#${uid}-bg)`}></rect>
+
+  {
+    turbulence && (
+      <rect width={W} height={H} filter={`url(#${uid}-noise)`} opacity={variant === 'domains' ? 0.92 : 0.85}></rect>
+    )
+  }
+
+  {
+    variant === 'speckle' && (
+      <g>
+        {[70, 130, 195].map((r) => (
+          <circle cx={W * 0.55} cy={H * 0.5} r={r} fill="none" stroke="#aee0ea" stroke-opacity="0.09"></circle>
+        ))}
+        {peaks.map((p) => (
+          <circle cx={p.x} cy={p.y} r={p.r * 2.4} fill={`url(#${uid}-glow)`}></circle>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    variant === 'film' ? (
+      <g>
+        {dots.map((d) => (
+          <circle cx={d.x} cy={d.y} r={d.r} fill={`url(#${uid}-np)`} fill-opacity={d.o}></circle>
+        ))}
+      </g>
+    ) : (
+      <g>
+        {dots.map((d) => (
+          <circle cx={d.x} cy={d.y} r={d.r} fill={d.c ?? '#d3f0f5'} fill-opacity={d.o}></circle>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    (variant === 'domains' || variant === 'labyrinth') && (
+      <rect width={W} height={H} fill="none" stroke="#ffffff" stroke-opacity="0.08"></rect>
+    )
+  }
+</svg>
+
+<style>
+  .art {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

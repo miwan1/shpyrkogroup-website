@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../data/site';
+import { facilityImage } from '../lib/images';
+---
+
+<SiteLayout
+  title="Facilities"
+  path="facilities"
+  description="National user facilities and in-house instruments used by the Shpyrko Research Group."
+>
+  <PageHead eyebrow="Facilities" title="Where we measure">
+    <p>
+      Most of our experiments run at national and international light sources and neutron facilities,
+      complemented by instruments in our own labs at UC San Diego.
+    </p>
+  </PageHead>
+
+  <section class="c-section">
+    <div class="c-facility-grid">
+      {
+        site.facilities.map((f, i) => {
+          const img = facilityImage(f.image);
+          return (
+            <a
+              class="c-facility-tile reveal"
+              style={`--i: ${i % 3}`}
+              href={f.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="c-facility-tile__media">
+                {img && (
+                  <Image src={img} alt="" loading={i < 3 ? 'eager' : 'lazy'} />
+                )}
+              </div>
+              <div class="c-facility-tile__body">
+                <h3 class="c-facility-tile__name">
+                  {f.name}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </h3>
+                <p class="c-facility-tile__detail">{f.detail}</p>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <div class="c-band">
+    <section class="c-section">
+      <p class="c-label">In-house</p>
+      <h2 class="c-title">On campus</h2>
+      <ul class="c-list">
+        {site.inHouse.map((f) => <li>{f}</li>)}
+      </ul>
+    </section>
+  </div>
+</SiteLayout>

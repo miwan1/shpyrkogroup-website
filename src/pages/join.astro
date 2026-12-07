@@ -1,0 +1,70 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../data/site';
+
+/* DRAFT CONTENT: generic wording for PI review. Confirm openings, deadlines, and process before publishing. */
+const roles = [
+  {
+    title: 'Graduate students',
+    text: 'Join through the UC San Diego Department of Physics graduate program. Interested applicants should apply to the department and mention an interest in our group, then get in touch by email.',
+  },
+  {
+    title: 'Postdoctoral scholars',
+    text: 'We welcome inquiries from researchers with experience in X-ray scattering, coherent imaging, condensed matter, or instrumentation. Send a CV and a short description of your interests.',
+  },
+  {
+    title: 'Undergraduates',
+    text: 'UC San Diego undergraduates interested in research experience are encouraged to write to us with their background and what they would like to learn.',
+  },
+];
+---
+
+<SiteLayout
+  title="Join us"
+  path="join"
+  description="Opportunities for graduate students, postdocs, and undergraduates to join the Shpyrko Research Group at UC San Diego."
+>
+  <PageHead eyebrow="Join us" title="Work with us">
+    <p>
+      We build coherent X-ray methods and take them to the world's brightest light sources. If that
+      sounds like how you want to spend your research years, here is how to get started.
+    </p>
+  </PageHead>
+
+  <section class="c-section">
+    <div class="c-join-grid">
+      {
+        roles.map((r, i) => (
+          <article class="c-join-card reveal" style={`--i: ${i}`}>
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <div class="c-band">
+    <section class="c-section">
+      <p class="c-label">How to reach out</p>
+      <h2 class="c-title">Getting started</h2>
+      <ol class="c-steps">
+        <li><strong>Read about our work.</strong> Browse the research and publications pages to see what we do.</li>
+        <li><strong>Write to us.</strong> Email a short note about your background, interests, and what you want to work on.</li>
+        <li><strong>Talk.</strong> We'll set up a conversation to see whether the fit is right on both sides.</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="c-section">
+    <div class="c-cta-band reveal">
+      <h2>Start the conversation</h2>
+      <p>Send a note to {site.email}.</p>
+      <div class="c-cta-row">
+        <a class="c-cta" href={`mailto:${site.email}`}>Email the group</a>
+        <a class="c-cta c-cta--ghost" href="/research">See our research</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

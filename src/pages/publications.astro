@@ -1,0 +1,143 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { publications } from '../data/publications';
+import { site } from '../data/site';
+
+const years = [...new Set(publications.map((p) => p.year))].sort((a, b) => b - a);
+const sorted = [...publications].sort((a, b) => b.year - a.year);
+---
+
+<SiteLayout
+  title="Publications"
+  path="publications"
+  description="Selected publications from the Shpyrko Research Group at UC San Diego."
+>
+  <PageHead eyebrow="Publications" title="Selected publications">
+    <p>
+      Recent highlights from the group. For the complete list, see{' '}
+      <a href={site.profilesUrl}>UCSD Profiles</a>.
+    </p>
+  </PageHead>
+
+  <section class="c-section" data-pubs>
+    <div class="c-pubtools">
+      <div class="c-yearfilter">
+        <button type="button" class="c-chip" data-year-all aria-pressed="true">All</button>
+        <label class="c-yearselect">
+          <span class="sr-only">Filter by year</span>
+          <select data-year-select>
+            <option value="all">Year</option>
+            {years.map((y) => <option value={String(y)}>{y}</option>)}
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <p class="c-pubcount" role="status" aria-live="polite" data-pub-count>
+      Showing {sorted.length} of {sorted.length}
+    </p>
+
+    <div data-pub-list>
+      {
+        sorted.map((pub) => (
+          <article
+            class="c-pub"
+            data-year={pub.year}
+            data-citations={pub.citations ?? 0}
+          >
+            <p class="c-pub__year">
+              {pub.year}
+              {pub.citations != null && <span> · {pub.citations} citations</span>}
+            </p>
+            <h2 class="c-pub__title">{pub.title}</h2>
+            <p class="c-pub__meta">{pub.authors}</p>
+            <p class="c-pub__venue">{pub.venue}</p>
+            {pub.pmid && (
+              <p class="c-pub__links">
+                <a href={`https://pubmed.ncbi.nlm.nih.gov/${pub.pmid}/`} target="_blank" rel="noopener noreferrer">
+                  PubMed<span class="sr-only"> (opens in a new tab)</span> →
+                </a>
+              </p>
+            )}
+          </article>
+        ))
+      }
+    </div>
+
+    <nav class="c-pager" data-pub-pager aria-label="Publication pages"></nav>
+
+    <p class="c-empty" data-pub-empty hidden>No publications in that year.</p>
+
+    <p style="margin-top: 2rem;">
+      <a class="c-link-arrow" href={site.profilesUrl}>Full publication list on UCSD Profiles</a>
+    </p>
+  </section>
+</SiteLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-pubs]');
+  if (root) {
+    const allYears = root.querySelector<HTMLButtonElement>('[data-year-all]')!;
+    const yearSelect = root.querySelector<HTMLSelectElement>('[data-year-select]')!;
+    const items = [...root.querySelectorAll<HTMLElement>('.c-pub')];
+    const count = root.querySelector<HTMLElement>('[data-pub-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-pub-empty]')!;
+    const pager = root.querySelector<HTMLElement>('[data-pub-pager]')!;
+    const list = root.querySelector<HTMLElement>('[data-pub-list]')!;
+    const pageSize = 5;
+    let year = 'all';
+    let page = 1;
+
+    const apply = () => {
+      const matched = items.filter((el) => year === 'all' || el.dataset.year === year);
+      matched.sort((a, b) => Number(b.dataset.year) - Number(a.dataset.year));
+      matched.forEach((el) => list.appendChild(el));
+
+      const pages = Math.max(1, Math.ceil(matched.length / pageSize));
+      page = Math.min(page, pages);
+      const start = (page - 1) * pageSize;
+      const visible = new Set(matched.slice(start, start + pageSize));
+      for (const el of items) el.hidden = !visible.has(el);
+
+      const end = Math.min(start + pageSize, matched.length);
+      count.textContent =
+        matched.length === 0 ? `Showing 0 of ${items.length}` : `Showing ${start + 1}–${end} of ${matched.length}`;
+      empty.hidden = matched.length !== 0;
+
+      pager.hidden = matched.length <= pageSize;
+      pager.replaceChildren();
+      if (!pager.hidden) {
+        for (let n = 1; n <= pages; n++) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'c-chip';
+          button.textContent = String(n);
+          button.setAttribute('aria-pressed', String(n === page));
+          button.setAttribute('aria-label', `Page ${n}`);
+          button.addEventListener('click', () => {
+            page = n;
+            apply();
+            list.scrollIntoView({ block: 'nearest' });
+          });
+          pager.appendChild(button);
+        }
+      }
+    };
+
+    allYears.addEventListener('click', () => {
+      year = 'all';
+      yearSelect.value = 'all';
+      allYears.setAttribute('aria-pressed', 'true');
+      page = 1;
+      apply();
+    });
+    yearSelect.addEventListener('change', () => {
+      year = yearSelect.value;
+      allYears.setAttribute('aria-pressed', String(year === 'all'));
+      page = 1;
+      apply();
+    });
+    apply();
+  }
+</script>

@@ -1,0 +1,176 @@
+---
+import { Image } from 'astro:assets';
+import groupPhoto from '../assets/home/group-lab.jpg';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SpeckleHero from '../components/SpeckleHero.astro';
+import ScienceArt from '../components/ScienceArt.astro';
+import { site } from '../data/site';
+import { news } from '../data/news';
+import { researchDirections, techniques } from '../data/research';
+
+/** Short label for a facility chip: its abbreviation if the detail line starts with one, else its name. */
+function facilityLabel(f: { name: string; detail: string }) {
+  const abbr = f.detail.split(' · ')[1] !== undefined ? f.detail.split(' · ')[0] : null;
+  return abbr ?? f.name;
+}
+
+function formatNewsDate(iso: string) {
+  const d = new Date(`${iso}T12:00:00`);
+  return d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+---
+
+<SiteLayout title="Home" path="">
+  <SpeckleHero>
+    <p class="c-hero__eyebrow">UC San Diego · Department of Physics</p>
+    <h1 class="c-hero__brand">{site.name}</h1>
+    <p class="c-hero__tagline">
+      {site.tagline}. We build coherent X-ray methods to watch matter move at the nanoscale.
+    </p>
+    <div class="c-cta-row">
+      <a class="c-cta" href="/research">Explore our research</a>
+      <a class="c-cta c-cta--ghost" href="/join">Join the group</a>
+    </div>
+  </SpeckleHero>
+
+  <section class="c-groupphoto reveal" aria-labelledby="group-photo-caption">
+    <figure class="c-groupphoto__frame">
+      <Image
+        class="c-groupphoto__img"
+        src={groupPhoto}
+        alt="Three researchers gathered around an optics table in the lab"
+        widths={[800, 1200, 1600, 2200]}
+        sizes="(max-width: 1200px) 100vw, 1200px"
+        loading="lazy"
+      />
+      <figcaption class="c-groupphoto__caption" id="group-photo-caption">
+        <span class="c-label">The group</span>
+        <p>We are a close-knit team working at the edge of what X-rays can see.</p>
+        <a class="c-link-arrow" href="/people">Meet the people</a>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="c-section">
+    <div class="c-split">
+      <div class="reveal">
+        <p class="c-label">About</p>
+        <h2 class="c-title">Experimental condensed matter physics, at the nanoscale</h2>
+        <p class="c-lede">{site.description}</p>
+      </div>
+      <div class="reveal" style="--i: 1">
+        <p class="c-label">Our methods</p>
+        <ul class="c-techniques">
+          {
+            techniques.map((t) => (
+              <li class="c-technique">
+                <span class="c-technique__abbr">{t.abbr}</span>
+                <div>
+                  <p class="c-technique__name">{t.name}</p>
+                  <p class="c-technique__blurb">{t.blurb}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="c-band">
+    <section class="c-section">
+      <div class="c-section-head reveal">
+        <div>
+          <p class="c-label">Research</p>
+          <h2 class="c-title">What we study</h2>
+        </div>
+        <a class="c-link-arrow" href="/research">All research</a>
+      </div>
+      <div class="c-cards">
+        {
+          researchDirections.slice(0, 3).map((r, i) => (
+            <a class="c-card reveal" style={`--i: ${i}`} href={`/research#${r.slug}`}>
+              <div class="c-card__art">
+                <ScienceArt variant={r.art} seed={i + 1} />
+              </div>
+              <div class="c-card__body">
+                <h3 class="c-card__title">{r.title}</h3>
+                <p class="c-card__text">{r.summary}</p>
+                <ul class="c-tags">
+                  {r.tags.map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+  <section class="c-section">
+    <div class="c-section-head reveal">
+      <div>
+        <p class="c-label">Where we measure</p>
+        <h2 class="c-title">National user facilities</h2>
+      </div>
+      <a class="c-link-arrow" href="/facilities">All facilities</a>
+    </div>
+    <ul class="c-facility-chips reveal">
+      {
+        site.facilities.map((f) => (
+          <li>
+            <a href="/facilities" title={f.name}>
+              {facilityLabel(f)}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="c-band">
+    <section class="c-section">
+      <div class="c-section-head reveal">
+        <div>
+          <p class="c-label">News</p>
+          <h2 class="c-title">Latest from the group</h2>
+        </div>
+      </div>
+      <ul class="c-news">
+        {
+          news.map((item, i) => (
+            <li class="c-news__item reveal" style={`--i: ${Math.min(i, 3)}`}>
+              <time class="c-news__date" datetime={item.date}>
+                {formatNewsDate(item.date)}
+              </time>
+              <div class="c-news__body">
+                <h3 class="c-news__title">{item.title}</h3>
+                <p class="c-news__summary">{item.summary}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <section class="c-section">
+    <div class="c-cta-band reveal">
+      <h2>Interested in working with us?</h2>
+      <p>
+        We welcome motivated graduate students, postdocs, and undergraduates who want to develop new
+        X-ray methods and use them at the world's brightest light sources.
+      </p>
+      <div class="c-cta-row">
+        <a class="c-cta" href="/join">How to join</a>
+        <a class="c-cta c-cta--ghost" href="/contact">Get in touch</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

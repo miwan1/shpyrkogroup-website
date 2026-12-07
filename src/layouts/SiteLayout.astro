@@ -1,0 +1,189 @@
+---
+import { Font } from 'astro:assets';
+import { site } from '../data/site';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  path?: string;
+  description?: string;
+}
+
+const { title, path = '', description = site.description } = Astro.props;
+const base = '';
+const nav = [
+  { href: base || "/", label: 'Home', match: '' },
+  { href: `${base}/research`, label: 'Research', match: 'research' },
+  { href: `${base}/people`, label: 'People', match: 'people' },
+  { href: `${base}/facilities`, label: 'Facilities', match: 'facilities' },
+  { href: `${base}/publications`, label: 'Publications', match: 'publications' },
+  { href: `${base}/join`, label: 'Join us', match: 'join' },
+  { href: `${base}/contact`, label: 'Contact', match: 'contact' },
+];
+const fullTitle = title === 'Home' ? site.name : `${title} · ${site.shortName}`;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0f2a33" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <title>{fullTitle}</title>
+    <Font cssVariable="--font-nunito-sans" preload={[{ weight: 400, style: 'normal' }, { weight: 800, style: 'normal' }]} />
+    <Font cssVariable="--font-figtree" />
+    <script is:inline>
+      // Set the theme before first paint to avoid a flash. Saved choice wins; otherwise follow the OS.
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var saved = localStorage.getItem('theme');
+          var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          root.dataset.theme = theme;
+        } catch (e) {
+          root.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body class="site">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="c-shell">
+      <header class="c-nav" data-nav>
+        <div class="c-nav__bar">
+          <a class="c-brand" href={base || "/"} aria-label={`${site.name} home`}>
+            <svg class="c-brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <g class="c-brand__fringes">
+                <rect x="14.85" y="6.5" width="2.3" height="1.2" rx="0.28" fill="currentColor" opacity="0.45"></rect>
+                <rect x="14.85" y="24.3" width="2.3" height="1.2" rx="0.28" fill="currentColor" opacity="0.45"></rect>
+                <rect x="6.5" y="14.85" width="1.2" height="2.3" rx="0.28" fill="currentColor" opacity="0.45"></rect>
+                <rect x="24.3" y="14.85" width="1.2" height="2.3" rx="0.28" fill="currentColor" opacity="0.45"></rect>
+                <rect x="13.9" y="9" width="4.2" height="2.2" rx="0.4" fill="currentColor"></rect>
+                <rect x="13.9" y="20.8" width="4.2" height="2.2" rx="0.4" fill="currentColor"></rect>
+                <rect x="9" y="13.9" width="2.2" height="4.2" rx="0.4" fill="currentColor"></rect>
+                <rect x="20.8" y="13.9" width="2.2" height="4.2" rx="0.4" fill="currentColor"></rect>
+              </g>
+              <rect x="12.7" y="12.7" width="6.6" height="6.6" rx="1.8" fill="var(--sand)"></rect>
+            </svg>
+            <span class="c-brand__name">{site.shortName}</span>
+          </a>
+
+          <div class="c-nav__actions">
+            <button
+              type="button"
+              class="c-icon-btn"
+              data-theme-toggle
+              aria-label="Switch color theme"
+              title="Switch color theme"
+            >
+              <svg class="c-icon c-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" fill="currentColor"></path>
+              </svg>
+              <svg class="c-icon c-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="4.2" fill="currentColor"></circle>
+                <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+                </g>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="c-icon-btn c-nav__toggle"
+              data-nav-toggle
+              aria-expanded="false"
+              aria-controls="primary-nav"
+              aria-label="Open menu"
+            >
+              <svg class="c-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path class="c-bar c-bar--1" d="M4 7h16"></path>
+                  <path class="c-bar c-bar--2" d="M4 12h16"></path>
+                  <path class="c-bar c-bar--3" d="M4 17h16"></path>
+                </g>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <nav id="primary-nav" class="c-nav__panel" aria-label="Primary">
+          <ul class="c-nav__links">
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={item.href} aria-current={path === item.match ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </header>
+
+      <main id="main" class="c-main" tabindex="-1">
+        <slot />
+      </main>
+
+      <footer class="c-footer">
+        <div class="c-wrap c-footer__grid">
+          <div>
+            <p class="c-footer__name">{site.name}</p>
+            <p class="c-footer__text">{site.affiliation}</p>
+            <p class="c-footer__text">
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+          </div>
+          <nav aria-label="Footer">
+            <ul class="c-footer__links">
+              {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+            </ul>
+          </nav>
+        </div>
+        <div class="c-wrap c-footer__legal">
+          <span>© {year} {site.name}</span>
+          <span>Designed by Emilio Escauriza</span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const root = document.documentElement;
+
+      // Theme toggle
+      document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {}
+      });
+
+      // Mobile menu
+      const nav = document.querySelector<HTMLElement>('[data-nav]');
+      const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+      function setOpen(open: boolean) {
+        if (!nav || !toggle) return;
+        nav.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle?.addEventListener('click', () => setOpen(!nav?.classList.contains('is-open')));
+      nav?.querySelectorAll('.c-nav__panel a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && nav?.classList.contains('is-open')) {
+          setOpen(false);
+          toggle?.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

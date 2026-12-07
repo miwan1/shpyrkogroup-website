@@ -1,0 +1,36 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../data/site';
+---
+
+<SiteLayout
+  title="Contact"
+  path="contact"
+  description="Contact the Shpyrko Research Group at the UC San Diego Department of Physics."
+>
+  <PageHead eyebrow="Contact" title="Get in touch">
+    <p>
+      Interested in joining the group or collaborating on coherent X-ray experiments? We'd like to hear
+      from you.
+    </p>
+  </PageHead>
+
+  <section class="c-section">
+    <div class="c-join-grid">
+      <article class="c-join-card reveal">
+        <h3>Email</h3>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </article>
+      <article class="c-join-card reveal" style="--i: 1">
+        <h3>Campus</h3>
+        <p>{site.location}</p>
+      </article>
+      <article class="c-join-card reveal" style="--i: 2">
+        <h3>Joining the group?</h3>
+        <p>See how graduate students, postdocs, and undergraduates can get involved.</p>
+        <p><a class="c-link-arrow" href="/join">How to join</a></p>
+      </article>
+    </div>
+  </section>
+</SiteLayout>
