@@ -60,7 +60,7 @@ export const techniques: Technique[] = [
     blurb: 'Lens-less imaging that recovers real-space structure directly from coherent diffraction patterns.',
   },
   {
-    abbr: 'NP',
+    abbr: 'HXN',
     name: 'Nanoprobe',
     blurb: 'A nanofocused X-ray beam that maps structure and strain across a sample, point by point.',
   },

@@ -79,11 +79,11 @@ export const site = {
     },
   ],
   inHouse: [
-    'Dynamic Light Scattering & Light Microscopy',
-    'Atomic Force (AFM) & Electrostatic Force (EFM) Microscopy',
-    'Microfocus X-ray Rotating Anode',
-    'X-ray Diffractometer',
-    'Sputtering Deposition System',
+    'Dynamic light scattering & light microscopy laboratory',
+    'Atomic Force & Electrostatic Force (EFM) Microscopes',
+    'Microfocus X-ray Rotating Anode system',
+    'Rigaku SmartLab Automated Multipurpose X-ray Diffractometer',
+    'Sputtering Deposition System (co-owned with Prof. Eric Fullerton)',
   ],
   funding: [
     'Department of Energy (Basic Energy Sciences)',
