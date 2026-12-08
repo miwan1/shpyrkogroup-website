@@ -21,14 +21,20 @@ const nav = [
   { href: `${base}/contact`, label: 'Contact', match: 'contact' },
 ];
 const fullTitle = title === 'Home' ? site.name : `${title} · ${site.shortName}`;
-const year = new Date().getFullYear();
+const buildDate = new Date();
+const formattedBuildDate = buildDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'America/Los_Angeles',
+});
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0f2a33" />
@@ -149,8 +155,8 @@ const year = new Date().getFullYear();
           </nav>
         </div>
         <div class="c-wrap c-footer__legal">
-          <span>© {year} {site.name}</span>
-          <span>Designed by Emilio Escauriza</span>
+          <span>Last updated on <time datetime={buildDate.toISOString()}>{formattedBuildDate}</time></span>
+          <span>{site.name}</span>
         </div>
       </footer>
     </div>

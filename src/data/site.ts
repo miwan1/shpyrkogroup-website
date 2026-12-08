@@ -1,6 +1,6 @@
 export const site = {
   name: 'Shpyrko Research Group',
-  shortName: 'Shpyrko Group',
+  shortName: 'Shpyrko Research Group',
   affiliation: 'Department of Physics, University of California, San Diego',
   tagline: 'Nanoscale structural dynamics in hard and soft condensed matter',
   description:
