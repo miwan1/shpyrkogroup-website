@@ -1,4 +1,4 @@
-# Shpyrko Group website
+# Shpyrko Group Website
 
 Source for the current Shpyrko Research Group site (UC San Diego, Department of Physics). This package is only that site. It does not include earlier design drafts.
 
