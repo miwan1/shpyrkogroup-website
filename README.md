@@ -4,6 +4,8 @@ Source for the current Shpyrko Research Group site (UC San Diego, Department of 
 
 The site is a static [Astro](https://docs.astro.build) project. There is no server, database, or login. After a build, the `dist` folder is the website.
 
+Cr. Designed by Emilio Escauriza
+
 ## Requirements
 
 - Node.js 22.12 or newer
